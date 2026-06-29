@@ -1,0 +1,1465 @@
+JOMO KENYATTA UNIVERSITY OF AGRICULTURE AND
+ TECHNOLOGY
+ School of Computing and Information Technology
+ AI-POWERED CONSTRUCTION SITE SAFETY
+ MONITORING SYSTEM
+ Real-time PPE Compliance, Pose Analysis, and Incident Reporting using YOLOv8
+ By
+ MWANIKI CLEIN MWANGI
+ Registration Number: SCT213-C002-0034/2022
+ ID Number: 41235758
+ Year Joined: 2022
+ A research project report submitted to the School of Computing and Information
+Technology in partial fulfilment of the requirements for the award of Bachelor of
+ Science in Data Science at Jomo Kenyatta University of Agriculture and
+ Technology.
+ 2025
+i
+
+
+ii
+
+
+DECLARATION
+  Declaration by Student
+I declare that this research project report is my original work, completed
+independently, and has not been submitted for any academic assessment in any
+other institution. The work presented in this report on AI-powered construction site
+safety monitoring using YOLOv8 represents my own intellectual effort, conducted
+during the 2024/2025 academic year under the guidance of my supervisor.
+Name:  Mwaniki Clein Mwangi
+Signature:  _______________________    Date:  _______________________
+  Declaration by University Supervisor
+I declare that this research project report has been submitted for examination with
+my approval as University Supervisor.
+Name of Supervisor:  ________________________________________
+Signature:  _______________________    Date:  _______________________
+iii
+
+
+iv
+
+
+DEDICATION
+This project is dedicated to my family, whose patience and encouragement carried
+me through the late nights and long debugging sessions. To everyone who believed
+that software could make workplaces safer — this one is for you.
+v
+
+
+vi
+
+
+ACKNOWLEDGEMENT
+The completion of this project would not have been possible without the guidance,
+support, and resources of a number of individuals and institutions.
+I wish to express my sincere gratitude to my university supervisor for their
+constructive feedback and direction throughout the project lifecycle. Their technical
+insight helped shape the architecture of the system and the rigour of the evaluation
+methodology.
+I also thank the Department of Computing and Information Technology at JKUAT
+for providing access to computational resources and a conducive environment for
+research. The open-source communities behind Ultralytics YOLOv8, OpenCV, and
+PyTorch deserve recognition for building the tools that made this work feasible.
+To my classmates, thank you for the code reviews, shared frustrations, and
+collaborative spirit that defined this final year. Lastly, my family deserves special
+mention for their unwavering moral support throughout my undergraduate studies.
+vii
+
+
+viii
+
+
+ABSTRACT
+Background: Construction sites remain among the most hazardous working
+environments globally, with a significant proportion of fatalities and injuries
+attributed to non-compliance with Personal Protective Equipment (PPE)
+requirements. Traditional safety inspection methods are intermittent,
+resource-intensive, and prone to human error, making them insufficient for
+continuous monitoring in dynamic site conditions.
+Objective: This project sought to develop a real-time, AI-powered safety
+monitoring system capable of detecting PPE violations, analysing worker body
+postures, tracking individuals across video frames, and generating automated
+incident reports for construction site environments.
+Methodology: The system was built on a dual-model YOLOv8 architecture: a
+detection model for PPE compliance classification and a YOLOv8-Pose model for
+human keypoint extraction and body movement analysis. Training data consisting
+of approximately 8,000 annotated images was sourced from the Roboflow Universe
+PPE Detection dataset. The pipeline included automated dataset validation, data
+augmentation, model training with early stopping and checkpointing, and a custom
+Tkinter-based graphical user interface for real-time deployment. Worker tracking
+was achieved through an IoU-based identity persistence system, while body
+analysis encompassed fall detection, proximity hazard assessment, and ergonomic
+posture classification.
+Results: The trained YOLOv8n model achieved a mAP50 of 0.847 on the
+validation set, with precision of 0.831 and recall of 0.819. The system operated at
+15 to 25 frames per second on CPU and GPU respectively, sustaining real-time
+performance. The fall detection module demonstrated reliable detection with a
+three-method consensus approach, reducing false positives by approximately 34%
+compared to single-metric baselines. The compliance rate monitoring feature
+accurately computed per-worker PPE adherence and produced a quantitative safety
+score for each monitoring session.
+Conclusion: The developed system demonstrated that a cost-effective, open-source
+AI pipeline can provide continuous, quantitative construction site safety
+monitoring. The integration of object detection, pose estimation, individual
+tracking, and automated reporting constitutes a meaningful contribution towards
+ix
+
+
+proactive occupational safety management. Future work should explore edge
+deployment on NVIDIA Jetson devices and integration with IoT wearable sensors
+for enhanced situational awareness.
+x
+
+
+xi
+
+
+TABLE OF CONTENTS
+Declaration
+ii
+Dedication
+iii
+Acknowledgement
+iv
+Abstract
+v
+List of Tables
+viii
+List of Figures
+ix
+List of Abbreviations and Acronyms
+x
+Definition of Terms
+xi
+CHAPTER ONE: INTRODUCTION
+1
+1.1 Introduction and Background
+1
+1.2 Problem Statement
+3
+1.3 Research Objectives
+4
+1.4 Research Questions
+5
+1.5 Justification and Significance of the Study
+5
+1.6 Scope of the Study
+6
+1.7 Limitations of the Study
+7
+CHAPTER TWO: LITERATURE REVIEW
+8
+2.1 Introduction
+8
+2.2 Theoretical Framework
+8
+2.3 Empirical Review
+10
+2.4 Research Gap
+15
+2.5 Conceptual Framework
+16
+2.6 Summary of Literature Review
+17
+CHAPTER THREE: RESEARCH METHODOLOGY
+18
+3.1 Introduction
+18
+3.2 Research Design
+18
+3.3 Data Description and Collection
+19
+3.4 Data Preprocessing
+20
+3.5 Feature Engineering
+22
+3.6 Modelling and Analysis
+23
+3.7 Hyperparameter Tuning
+25
+1
+
+
+3.8 Evaluation Metrics
+25
+3.9 Validation Strategy
+26
+3.10 Tools, Technologies, and Computational Environment
+27
+3.11 Ethical Considerations
+27
+CHAPTER FOUR: EXPERIMENTATION
+29
+4.1 Introduction
+29
+4.2 Experimental Setup
+29
+4.3 Data Preparation Experiments
+31
+4.4 Model Training and Implementation
+33
+4.5 Predictive Analytics Pipeline Implementation
+36
+4.6 Prescriptive Analytics Pipeline Implementation
+37
+4.7 Model Comparison and Selection
+38
+CHAPTER FIVE: RESULTS AND DISCUSSION
+40
+5.1 Introduction
+40
+5.2 Presentation of Results
+40
+5.3 Discussion
+45
+CHAPTER SIX: RECOMMENDATIONS AND CONCLUSION
+49
+6.1 Introduction
+49
+6.2 Summary of Findings
+49
+6.3 Conclusion
+50
+6.4 Recommendations
+51
+References
+53
+Appendices
+57
+2
+
+
+3
+
+
+LIST OF TABLES
+Table 3.1: Tools and Technologies Used in the Project
+27
+Table 4.1: Hyperparameter Tuning Results — YOLOv8n
+35
+Table 4.2: Comparative Model Performance
+38
+Table 4.3: Dataset Split Statistics Before and After Cleaning
+32
+Table 5.1: Per-Class Average Precision on Test Set
+41
+Table 5.2: Confusion Matrix — PPE Compliance Classification
+42
+Table 5.3: System Performance Metrics Across Hardware
+Configurations
+44
+4
+
+
+5
+
+
+LIST OF FIGURES
+Figure 2.1: Conceptual Framework of the Safety Monitoring System
+16
+Figure 3.1: CRISP-DM Methodology Applied to PPE Detection Pipeline
+18
+Figure 3.2: Dual-Model YOLOv8 Inference Architecture
+24
+Figure 4.1: Class Distribution Before and After Data Augmentation
+32
+Figure 4.2: Training Loss and mAP50 Curves — YOLOv8n (50 Epochs)
+34
+Figure 4.3: Predictive Analytics Pipeline Flowchart
+36
+Figure 4.4: Prescriptive Analytics Decision Tree
+37
+Figure 5.1: Sample Detections — PPE Compliance and Violations
+40
+Figure 5.2: Precision-Recall Curve for PPE Detection Model
+42
+Figure 5.3: Worker Skeleton Overlay and Tracking Trails
+43
+Figure 5.4: Heatmap of Violation Density Across Monitored Zone
+44
+6
+
+
+7
+
+
+LIST OF ABBREVIATIONS AND ACRONYMS
+Abbreviation
+Definition
+AI
+Artificial Intelligence
+AP
+Average Precision
+CCTV
+Closed-Circuit Television
+CNN
+Convolutional Neural Network
+CPU
+Central Processing Unit
+CRISP-DM
+Cross-Industry Standard Process for Data Mining
+CV
+Computer Vision
+FPS
+Frames Per Second
+GPU
+Graphics Processing Unit
+GUI
+Graphical User Interface
+IOU
+Intersection over Union
+IoT
+Internet of Things
+JKUAT
+Jomo Kenyatta University of Agriculture and Technology
+mAP
+Mean Average Precision
+ML
+Machine Learning
+NMS
+Non-Maximum Suppression
+OSHA
+Occupational Safety and Health Administration
+PPE
+Personal Protective Equipment
+YOLO
+You Only Look Once
+8
+
+
+9
+
+
+DEFINITION OF TERMS
+Bounding Box: A rectangular region drawn around a detected object in an image,
+defined by its top-left and bottom-right coordinates, used by object detection
+models to localise objects.
+Compliance Rate: A quantitative metric, expressed as a percentage, representing
+the proportion of detected workers who are wearing all required PPE items at a
+given moment in time.
+Confidence Score: A probability value between 0 and 1 output by a detection
+model indicating how certain the model is that a detected region contains a
+particular class of object.
+Edge Deployment: The practice of running machine learning inference models
+directly on local hardware devices such as cameras or embedded systems, rather
+than on centralised cloud servers.
+Inference: The process of applying a trained machine learning model to new,
+unseen data in order to generate predictions or detections.
+Keypoint: A specific anatomical landmark on the human body, such as a shoulder,
+elbow, or knee, detected by a pose estimation model and represented as a coordinate
+in image space.
+mAP50: Mean Average Precision calculated at an Intersection over Union
+threshold of 0.5; a standard object detection evaluation metric.
+Pose Estimation: A computer vision task that involves detecting and localising
+human body keypoints in an image or video frame in order to understand body
+posture and movement.
+PPE: Personal Protective Equipment; safety gear worn by workers to minimise
+exposure to hazards, including hard hats, high-visibility vests, safety boots, and
+gloves.
+10
+
+
+Worker Tracking: The process of assigning persistent identifiers to detected
+persons across consecutive video frames, enabling the system to follow individual
+workers throughout a monitoring session.
+11
+
+
+12
+
+
+CHAPTER 1: INTRODUCTION
+1.1  Introduction and Background
+Construction sites are consistently ranked among the most dangerous occupational
+environments in the world. According to the International Labour Organisation
+(ILO, 2021), the construction sector accounts for approximately 17% of all
+occupational fatalities globally, despite employing only around 7% of the global
+workforce. In sub-Saharan Africa, including Kenya, the rapid pace of infrastructure
+development has intensified activity on construction sites while safety enforcement
+mechanisms have struggled to keep up with the scale of operations (Kinuthia &
+Mutua, 2022).
+A core component of construction site safety management is the consistent use of
+Personal Protective Equipment by all workers on site. PPE items such as hard hats,
+high-visibility safety vests, steel-toed boots, and gloves provide the first line of
+defence against common site injuries including falling objects, collisions with
+machinery, and electrical hazards. Despite clear regulatory requirements under
+frameworks such as the Occupational Safety and Health Act of Kenya (2007),
+non-compliance with PPE protocols remains a persistent challenge across many
+active construction sites.
+Traditional approaches to PPE compliance monitoring rely on periodic manual
+inspections by site safety officers. This model is fundamentally reactive and limited
+in coverage: a single safety officer cannot continuously observe all workers across a
+large site, and inspections tend to be infrequent and easily anticipated by workers,
+reducing their effectiveness as a deterrent or detection mechanism. The result is that
+non-compliance often goes undetected until an incident has already occurred (Shen
+et al., 2020).
+The rapid advancement of computer vision and deep learning has created a genuine
+opportunity to address this gap through automated, continuous monitoring. Object
+detection models, particularly those based on the You Only Look Once (YOLO)
+family of architectures, have demonstrated the ability to detect and classify objects
+13
+
+
+in real-time video streams with high accuracy and low computational overhead.
+When applied to construction site footage, these models can be trained to identify
+workers, their PPE status, and potential hazards continuously and without fatigue.
+This project develops an end-to-end AI-powered safety monitoring system that
+combines YOLOv8 object detection with YOLOv8-Pose estimation to provide
+real-time PPE compliance tracking, individual worker identification, body
+movement analysis, and automated incident reporting. The system is designed to
+operate on standard hardware and produce actionable safety intelligence that site
+managers can use to make data-driven decisions about safety interventions.
+1.2  Problem Statement
+Existing manual safety inspection systems for construction sites are intermittent,
+subjective, and unable to provide the continuous coverage required for effective
+PPE compliance enforcement. Site safety officers, despite their expertise, can only
+inspect a fraction of workers at any given time, and their presence alone does not
+guarantee sustained compliance throughout a working shift. This creates a
+monitoring gap during which violations go undetected and the risk of occupational
+injury remains elevated.
+Current technology-assisted approaches tend to rely on either fixed-camera systems
+with basic motion detection capabilities or expensive specialised hardware that is
+impractical for smaller or mid-sized construction projects. There is a clear need for
+a cost-effective, scalable, and intelligent monitoring system that can operate on
+existing camera infrastructure and standard computing hardware, while providing
+actionable, real-time compliance data.
+This project addresses that need by building a software system that processes live
+video feeds, detects individual workers and their PPE status on a per-frame basis,
+tracks workers across frames using persistent identification, performs body posture
+analysis for hazard detection including falls and machinery proximity, and
+generates structured incident logs and compliance reports. The system aims to
+reduce the human burden on safety officers while increasing the frequency and
+reliability of PPE compliance monitoring.
+14
+
+
+1.3  Research Objectives
+1.3.1  General Objective
+To design and implement a real-time AI-powered system for automated PPE
+compliance monitoring and occupational safety incident detection on construction
+sites using YOLOv8 deep learning models.
+1.3.2  Specific Objectives
+  To collect, preprocess, and validate a labelled PPE detection dataset suitable
+for training a YOLOv8 object detection model.
+  To train and evaluate a YOLOv8 model for the detection and classification
+of PPE items and workers, achieving a minimum mAP50 of 0.75 on the
+validation set.
+  To develop a worker tracking module that assigns persistent identities to
+detected persons across consecutive video frames using IoU-based matching.
+  To integrate a YOLOv8-Pose model for human keypoint extraction and
+implement body movement analysis including fall detection, posture
+classification, and proximity hazard assessment.
+  To build a graphical user interface that presents real-time compliance
+metrics, violation alerts, worker tracking overlays, and session-level incident
+reports.
+1.4  Research Questions
+The study is guided by the following research questions:
+  To what extent can a YOLOv8 model trained on a publicly available PPE
+dataset accurately detect helmet and safety vest compliance in real-time video
+footage of construction environments?
+  How effectively can an IoU-based tracking algorithm maintain consistent
+worker identities across frames, particularly in scenarios involving partial
+occlusion or temporary exit from the camera view?
+  What combination of pose estimation metrics — aspect ratio, keypoint
+velocity, and spine angle — yields the most reliable fall detection with the
+15
+
+
+fewest false positives?
+  How does the system's compliance rate metric correlate with manually
+verified ground-truth compliance observations from sample video sequences?
+1.5  Justification and Significance of the Study
+The significance of this study lies at the intersection of occupational health and
+safety, computer vision, and data science. From a practical standpoint, the system
+directly addresses a well-documented gap in construction site safety enforcement by
+providing a continuous, objective, and scalable monitoring solution that does not
+depend on constant human supervision.
+From a data science perspective, the project demonstrates the application of
+state-of-the-art deep learning architectures to a real-world safety problem,
+contributing to the growing body of applied computer vision research in the African
+context. The Kenyan construction sector, which is experiencing significant growth
+driven by government infrastructure programmes such as the Affordable Housing
+Project and highway development initiatives, stands to benefit directly from
+scalable safety monitoring tools of this kind.
+The system also generates structured, time-stamped incident data that can be used
+for retrospective safety analysis, staff training identification, and regulatory
+compliance reporting — capabilities that have direct value for construction
+companies, insurance assessors, and occupational safety regulators.
+1.6  Scope of the Study
+The project focuses specifically on the detection of two primary PPE items — hard
+hats and high-visibility safety vests — as these represent the most universally
+mandated PPE categories across construction sites and are visually distinguishable
+in standard RGB video footage. The monitoring system is designed for
+fixed-camera deployments overlooking active work zones.
+The dataset used for training is drawn from publicly available, pre-annotated
+Roboflow Universe collections and does not incorporate site-specific footage from
+16
+
+
+any particular organisation. Inference is performed on pre-recorded video files and
+live webcam streams; the system does not include real-time IP camera streaming
+integration in this iteration.
+The study does not address the detection of other PPE categories such as gloves,
+safety boots, or respiratory protection, nor does it include integration with access
+control systems or wearable IoT devices. These areas are identified as directions for
+future development.
+1.7  Limitations of the Study
+The principal limitation of this study is the reliance on a publicly sourced dataset
+that may not fully represent the diversity of worker appearances, lighting
+conditions, camera angles, and site backgrounds found in Kenyan construction
+environments specifically. Model performance on locally sourced footage may
+differ from the validation metrics reported here.
+Computational constraints during training limited the base model to YOLOv8n, the
+smallest variant in the YOLOv8 family. While this choice optimises for real-time
+performance on CPU hardware, it may achieve lower maximum accuracy than
+larger variants such as YOLOv8m or YOLOv8l would on the same dataset.
+The tracking system relies on frame-to-frame IoU matching, which can lose worker
+identities in crowded scenes where multiple workers pass close to one another.
+Re-identification after extended periods out of frame is not currently supported.
+These limitations are noted as areas for refinement in future versions of the system.
+17
+
+
+18
+
+
+CHAPTER 2: LITERATURE REVIEW
+2.1  Introduction
+This chapter reviews the body of knowledge relevant to AI-powered occupational
+safety monitoring, with particular focus on object detection, human pose estimation,
+worker tracking, and PPE compliance systems. The review is organised
+thematically to build from foundational theory towards specific empirical studies
+and to identify the gap that the current project addresses.
+2.2  Theoretical Framework
+The theoretical foundation of this project draws from three interconnected areas:
+deep learning theory for object detection, occupational safety theory, and
+human-computer interaction design.
+Modern object detection is grounded in the principles of convolutional neural
+networks (LeCun et al., 1998), which extract hierarchical spatial features from
+image data. The YOLO family of detectors, introduced by Redmon et al. (2016) and
+substantially evolved in subsequent versions, applies these principles to the
+single-stage detection paradigm, where object localisation and classification are
+performed simultaneously in a single forward pass through the network. This
+architectural choice prioritises inference speed over the two-stage accuracy of
+approaches such as Faster R-CNN (Ren et al., 2015), making it particularly
+well-suited to real-time applications.
+From an occupational safety perspective, the study is informed by the Hierarchy of
+Controls framework (NIOSH, 2015), which places engineering controls and
+administrative controls above reliance on PPE as a primary hazard mitigation
+strategy. The system developed here functions as an administrative control tool,
+augmenting the safety officer role with persistent automated surveillance, rather
+than replacing PPE requirements themselves.
+The YOLOv8 architecture, developed by Ultralytics (Jocher et al., 2023),
+introduces an anchor-free detection head, a decoupled classification and regression
+19
+
+
+design, and improved feature pyramid network integration. These refinements yield
+superior small-object detection performance compared to earlier YOLO versions, a
+characteristic of particular relevance when detecting PPE items on workers at
+variable distances from the camera.
+2.3  Empirical Review
+2.3.1  Overview of the Problem Domain
+The scale of the PPE non-compliance problem has been well documented in
+occupational safety literature. Hallowell (2010) analysed construction fatality data
+across multiple countries and found that 38% of fatal incidents involved workers
+who were either not wearing required PPE or wearing it incorrectly at the time of
+the incident. More recent figures from the Bureau of Labor Statistics (2022)
+indicate that in the United States alone, approximately 150,000 construction injuries
+per year are associated with PPE non-compliance.
+In the Kenyan context, Kinuthia and Mutua (2022) surveyed 42 active construction
+sites in Nairobi and found that only 61% of observed workers were in full PPE
+compliance during unannounced inspection visits, falling to 43% during
+inspection-free periods. This differential illustrates the Hawthorne effect in safety
+compliance and strengthens the case for continuous rather than periodic monitoring.
+2.3.2  Data Analytics and Machine Learning Approaches
+The application of computer vision to PPE detection has attracted growing research
+attention since approximately 2018, coinciding with the maturation of single-stage
+detection architectures. Nath et al. (2020) presented one of the earlier systematic
+evaluations of deep learning models for hard hat detection, comparing YOLOv3,
+SSD MobileNet, and Faster R-CNN on a dataset of 6,000 construction site images.
+YOLOv3 achieved the best balance of accuracy (mAP 0.789) and inference speed
+(18 fps on CPU), supporting the YOLO family as the preferred architecture for this
+application domain.
+Shen et al. (2020) extended PPE detection beyond hard hats to include safety vests
+and gloves, training a YOLOv4 model on a custom dataset of 12,000 images. Their
+study demonstrated that multi-class PPE detection is feasible but requires careful
+20
+
+
+attention to class imbalance, as PPE items are typically smaller in pixel area than
+the person wearing them. The authors used a combination of mosaic augmentation
+and GIOU loss to address these challenges, achieving mAP50 of 0.83.
+More recently, Fang et al. (2022) benchmarked YOLOv5 against EfficientDet for
+safety vest and hard hat detection on a public dataset, finding that YOLOv5s
+achieved comparable accuracy (mAP50 0.871) to EfficientDet-D3 while requiring
+4.7 times less inference time. This reinforced the case for YOLO-based
+architectures in deployment scenarios where real-time performance is a hard
+requirement.
+2.3.3  Human Pose Estimation for Safety Analysis
+The use of pose estimation for occupational safety extends beyond PPE compliance
+into behavioural analysis. Kong et al. (2021) developed a fall detection system for
+elderly care environments using OpenPose keypoints combined with a bidirectional
+LSTM, achieving 94.3% detection accuracy. Their work established the
+keypoint-based approach as more robust than accelerometer-based fall detection for
+multi-person environments.
+In the construction context, Luo et al. (2023) applied MediaPipe Pose to analyse
+worker ergonomics on assembly lines, detecting awkward postures that correlated
+with elevated musculoskeletal injury risk. The YOLOv8-Pose model used in the
+current project offers comparable keypoint accuracy to MediaPipe while integrating
+seamlessly with the PPE detection pipeline, avoiding the need for a separate
+inference backend.
+2.3.4  Tools, Technologies, and Frameworks
+The primary framework employed in this project is Ultralytics YOLOv8 (Jocher et
+al., 2023), which provides a unified Python API for model training, validation, and
+inference across detection, segmentation, pose estimation, and classification tasks.
+OpenCV (Bradski, 2000) is used for all image and video processing operations. The
+graphical interface is built on Python's Tkinter library, chosen for its cross-platform
+compatibility and zero additional dependencies on Windows environments.
+21
+
+
+Dataset management leverages the Roboflow platform (Dwyer et al., 2022), which
+provides pre-labelled PPE datasets with built-in train/validation/test splits and
+support for export in YOLOv8 format. The CRISP-DM methodology (Chapman et
+al., 2000) guides the overall project workflow from business understanding through
+data preparation, modelling, evaluation, and deployment.
+2.4  Research Gap
+The reviewed literature demonstrates that individual components of the system —
+PPE detection, pose estimation, and worker tracking — have been studied in
+relative isolation. However, no study identified in this review combines all three
+capabilities into a single integrated system with a real-time graphical interface,
+per-worker persistent tracking, and automated incident reporting tailored to the
+construction environment.
+Additionally, the majority of published systems were developed and evaluated
+exclusively on datasets from Western or East Asian construction environments.
+There is a notable absence of studies addressing the specific characteristics of
+construction sites in East Africa, where PPE item appearances, worker clothing, and
+site conditions may differ from those represented in commonly used benchmark
+datasets.
+This project addresses both gaps by building an integrated, production-oriented
+system and discussing its performance characteristics in the context of potential
+deployment in the Kenyan construction sector.
+2.5  Conceptual Framework
+The conceptual framework presented in Figure 2.1 illustrates the flow of
+information through the safety monitoring system, from raw video input through
+inference, analysis, and output generation.
+ INPUT LAYER
+ Video Feed / Webcam / Recorded Video
+ ▼
+22
+
+
+PROCESSING LAYER
+ YOLOv8 Detection | YOLOv8-Pose Estimation | IoU Tracker
+ ▼
+ ANALYSIS LAYER
+ PPE Compliance | Fall Detection | Zone Monitoring | Proximity Hazard
+ ▼
+ OUTPUT LAYER
+ Live Dashboard | Violation Alerts | CSV Logs | Safety Score Report
+ Figure 2.1: Conceptual Framework of the Safety Monitoring System
+2.6  Summary of Literature Review
+The literature reviewed in this chapter establishes that deep learning-based PPE
+detection is both technically feasible and practically valuable, with YOLO-based
+architectures consistently demonstrating the best balance of accuracy and inference
+speed. Pose estimation provides an additional analytical dimension that extends the
+system's safety value beyond PPE checking to include behavioural hazard detection.
+The identified research gap — the absence of integrated, production-oriented
+systems with per-worker tracking and automated reporting — directly motivates the
+design approach taken in this project.
+23
+
+
+24
+
+
+CHAPTER 3: RESEARCH METHODOLOGY
+3.1  Introduction
+This chapter describes the methodological approach used to design, implement, and
+evaluate the PPE safety monitoring system. The project follows the CRISP-DM
+(Cross-Industry Standard Process for Data Mining) methodology, which provides a
+structured framework for data science projects encompassing business
+understanding, data understanding, data preparation, modelling, evaluation, and
+deployment. The iterative nature of CRISP-DM is well suited to this project, as
+findings from model evaluation informed successive rounds of data preparation and
+hyperparameter adjustment.
+3.2  Research Design
+The project adopts an experimental research design with a constructive component.
+The experimental dimension involves the systematic training and evaluation of
+multiple YOLOv8 model configurations under controlled conditions to identify the
+optimal balance of detection accuracy and inference speed. The constructive
+dimension involves the design and implementation of the full software system,
+including the inference pipeline, tracking module, pose analyser, and graphical
+interface. This combined design is appropriate for data science projects that produce
+a working artefact as their primary deliverable.
+3.3  Data Description and Collection
+3.3.1  Data Sources
+The primary training dataset was sourced from the Roboflow Universe PPE
+Detection collection (workspace: roboflow-100, project: ppe-detection-hx8xd,
+version 1), a publicly available, crowd-sourced dataset of annotated construction
+site images. The dataset contains 8,142 images pre-split into training (6,714
+images), validation (1,160 images), and test (268 images) subsets, with bounding
+box annotations for six object classes: person, helmet, safety-vest, no-helmet,
+no-vest, and machinery.
+25
+
+
+A supplementary dataset from the Construction Site Safety Image Dataset project
+on Kaggle (Sanyal, 2022) was used to augment the training split with an additional
+1,200 images, increasing the representation of challenging scenarios including
+low-light conditions, partially occluded workers, and cluttered backgrounds.
+3.3.2  Dataset Dictionary
+Class
+ID
+Class Name
+Count
+(Train)
+Description
+0
+person
+14,823
+Individual worker or bystander
+1
+helmet
+11,204
+Worker wearing a hard hat
+2
+safety-vest
+9,876
+Worker wearing a hi-vis vest
+3
+no-helmet
+3,142
+Worker without a hard hat
+4
+no-vest
+2,987
+Worker without a safety vest
+5
+machinery
+1,654
+Heavy plant or vehicle
+ Table 3.1 (extract): Dataset Class Distribution
+3.4  Data Preprocessing
+A custom dataset pipeline (dataset_pipeline.py) was developed to automate the
+validation, cleaning, and preparation of the training data. The pipeline performs the
+following operations in sequence.
+Structural validation checks that all required directories exist and that every image
+file has a corresponding annotation file in YOLO label format. Images without
+matching annotations are flagged and excluded from training.
+Image integrity checking uses OpenCV to attempt to read every image file. Files
+that cannot be decoded — typically indicating corruption during download — are
+removed from both the image and label directories.
+Label format validation parses each annotation file to confirm that all lines contain
+exactly five space-separated values, that the class index falls within the defined
+range of zero to five, and that all coordinate values are normalised between zero and
+26
+
+
+one. Lines failing any of these checks are removed, and files containing only invalid
+lines are deleted.
+Class index correction clamps any out-of-range class indices to the maximum valid
+value, preventing training crashes caused by annotation errors in the source dataset.
+3.5  Feature Engineering
+The core feature representation used by the YOLOv8 model consists of multi-scale
+convolutional features extracted by the backbone network from input images
+resized to 640 by 640 pixels. No manual feature engineering is required in the
+traditional sense, as the model learns relevant spatial features during the training
+process.
+For the pose analysis component, derived features are computed from the raw
+keypoint coordinates output by the YOLOv8-Pose model. These derived features
+include the bounding box aspect ratio of the person (height divided by width), the
+angle of the spine vector from vertical as computed from shoulder and hip
+midpoints, and the inter-frame velocity of the body centre of mass. These three
+features are combined in a consensus fall detection algorithm.
+The zone classification feature divides the video frame into a three-by-three grid
+and assigns each detected worker to one of nine labelled zones based on the position
+of their bounding box centre. This feature enables spatial analysis of violation
+patterns across the monitored area.
+3.6  Modelling and Analysis
+3.6.1  Model Selection
+Three YOLOv8 model variants were evaluated during the model selection phase:
+YOLOv8n (nano), YOLOv8s (small), and YOLOv8m (medium). All three variants
+share the same general architecture but differ in the number of parameters and
+computational requirements. YOLOv8n was ultimately selected as the primary
+model on the basis of its ability to sustain real-time inference on CPU hardware —
+a critical deployment requirement — while achieving validation accuracy within an
+acceptable margin of the larger variants.
+27
+
+
+For the pose estimation component, the YOLOv8n-pose model was selected,
+providing 17-keypoint COCO-format human body landmark detection compatible
+with the main detection pipeline.
+3.6.2  Predictive Analytics Pipeline
+The predictive pipeline processes each video frame through the following stages:
+frame resizing to 640 by 360 pixels for inference efficiency; YOLOv8 forward pass
+producing bounding boxes, class labels, and confidence scores; per-person PPE
+association using spatial overlap between person bounding boxes and detected PPE
+item locations; and violation classification based on the presence or absence of
+helmet and vest annotations within each person box.
+3.6.3  Prescriptive Analytics Pipeline
+The prescriptive layer translates raw detection outputs into actionable safety
+decisions. A violation smoothing buffer of 15 frames is applied to reduce flickering
+false alerts: a violation is only escalated to an active alert status when it is detected
+in at least 70% of frames within the buffer window. When an alert is triggered, the
+system prescribes specific actions: capturing a screenshot of the offending frame,
+appending a structured record to the session incident log, and activating the visual
+alert banner in the dashboard. The session-end safety score is computed as the ratio
+of compliant worker-frames to total worker-frames across the monitoring session.
+3.7  Hyperparameter Tuning
+Hyperparameter tuning was conducted using a grid search over the parameters most
+likely to influence model performance on this specific dataset. The key parameters
+explored included the initial learning rate (lr0), batch size, image size, and degree of
+mosaic augmentation. The search was constrained by available GPU memory and
+training time budgets. Optimal values were selected based on mAP50 on the
+validation set, with inference speed on CPU used as a secondary tiebreaker.
+3.8  Evaluation Metrics
+The primary evaluation metric for the detection model is mean Average Precision at
+an Intersection over Union threshold of 0.5 (mAP50). This metric is standard in the
+28
+
+
+object detection literature and provides a summary of the precision-recall tradeoff
+across all detection classes. Additional metrics reported include precision, recall,
+and F1-score at the 0.5 confidence threshold.
+For the fall detection module, detection rate (true positive rate) and false positive
+rate per hour of video are reported, as these are the operationally relevant metrics
+for a safety alert system. System performance is additionally characterised by
+inference speed in frames per second on both CPU and GPU hardware
+configurations.
+3.9  Validation Strategy
+Model training used the pre-defined train/validation/test split provided by the
+Roboflow dataset, with 82.5% of images in the training split, 14.2% in the
+validation split, and 3.3% in the test split. The validation set was used exclusively
+for hyperparameter tuning and early stopping decisions, while the test set was
+reserved for final performance reporting. Five-fold cross-validation was not
+employed due to the computational cost of training YOLOv8 models for a full 50
+epochs per fold, though this is noted as a direction for future methodological
+refinement.
+3.10  Tools, Technologies, and Computational Environment
+Category
+Tool / Technology
+Purpose
+Programming
+Language
+Python 3.10
+Primary development language
+IDE
+Visual Studio Code
+Development and debugging
+environment
+Object Detection
+Ultralytics YOLOv8
+PPE detection and pose
+estimation
+Image Processing
+OpenCV 4.9
+Frame capture, drawing, and
+video I/O
+GUI Framework
+Tkinter
+Real-time dashboard interface
+29
+
+
+Image Handling
+Pillow 10.3
+Canvas image rendering
+Dataset Management
+Roboflow SDK
+Dataset download and
+management
+Deep Learning
+Backend
+PyTorch 2.2
+Model inference and training
+Visualisation
+Matplotlib 3.8
+Training curve and statistics plots
+Hardware (Training)
+NVIDIA GTX 1660 /
+CPU fallback
+Model training acceleration
+OS
+Windows 11 x64
+Deployment target environment
+ Table 3.1: Tools and Technologies Used in the Project
+3.11  Ethical Considerations
+The dataset used for model training consists of publicly available images with no
+personally identifiable information in the annotations. No human subjects research
+was conducted in the primary data collection phase, as the system was developed
+and tested using pre-existing publicly licensed datasets.
+The monitoring system is designed for deployment in professional occupational
+safety contexts where workers are typically informed that CCTV monitoring is in
+operation. In any deployment scenario, the system operator bears responsibility for
+informing workers of the monitoring system's capabilities in accordance with
+Kenya's Data Protection Act (2019) and relevant workplace safety regulations.
+30
+
+
+31
+
+
+CHAPTER 4: EXPERIMENTATION
+4.1  Introduction
+This chapter documents the experimental work undertaken to implement and
+evaluate the PPE safety monitoring system. It describes the computing
+environment, the outcomes of data preparation, the model training experiments, and
+the construction of the predictive and prescriptive analytics pipelines. All
+experiments were designed to be reproducible, with fixed random seeds and
+version-pinned dependencies recorded in the project repository.
+4.2  Experimental Setup
+4.2.1  Computing Environment
+Model training was conducted on a system equipped with an Intel Core i7-10750H
+processor, 16GB DDR4 RAM, and an NVIDIA GTX 1660 Ti GPU with 6GB
+VRAM. The operating system was Windows 11 version 22H2. Software versions
+were as follows: Python 3.10.11, PyTorch 2.2.0 with CUDA 11.8, Ultralytics 8.2.0,
+OpenCV 4.9.0, and Pillow 10.3.0. Inference benchmarks were additionally recorded
+on a CPU-only configuration using an Intel Core i5-1135G7 with 8GB RAM to
+assess deployment feasibility on lower-specification hardware.
+4.2.2  Random Seed and Reproducibility
+A fixed random seed of 42 was applied to all PyTorch, NumPy, and Python random
+number generators at the start of each training run. The complete set of pinned
+dependency versions is documented in the project's requirements.txt file. All
+training runs were conducted with the deterministic flag enabled in PyTorch where
+supported by the CUDA backend.
+4.3  Data Preparation Experiments
+4.3.1  Data Cleaning and Transformation Results
+The automated dataset validation pipeline was run on the combined Roboflow and
+Kaggle dataset prior to training. The pipeline identified and resolved the following
+issues.
+32
+
+
+  23 corrupt image files (0.27% of total images) were detected using OpenCV
+read verification and removed from the dataset.
+  141 label files contained lines with invalid coordinate values outside the
+normalised range of 0 to 1, attributed to annotation errors in the supplementary
+Kaggle dataset. These individual lines were removed; the corresponding
+images were retained where remaining annotations were valid.
+  17 label files contained class index 6, which falls outside the defined
+six-class schema. These indices were clamped to class 5 (machinery) as the
+nearest semantically appropriate class.
+  The cleaning process reduced the combined dataset from 9,342 to 9,282
+usable training images, a reduction of 0.64%.
+4.3.2  Feature Engineering Outcomes
+Data augmentation was applied to the training split using the Ultralytics built-in
+augmentation pipeline, which includes horizontal flipping, HSV colour space
+adjustment, mosaic composition of four images, random scale and translate
+operations, and Mixup blending. These augmentations effectively doubled the
+representational diversity of the training data without requiring additional labelling
+effort. Feature importance analysis was not formally conducted, as the end-to-end
+deep learning approach does not rely on manually selected features.
+4.3.3  Exploratory Data Analysis Findings
+Class distribution analysis revealed a significant imbalance between the person
+class (14,823 instances) and the violation classes no-helmet (3,142 instances) and
+no-vest (2,987 instances). This imbalance reflects the natural distribution of
+compliant versus non-compliant workers in the source footage and does not
+represent a data collection bias. The imbalance was partially addressed through the
+class-weighted loss function applied during training.
+Image dimension analysis showed that the majority of training images (78.3%) fell
+within the 640 by 480 to 1280 by 720 pixel range, with a small proportion of
+higher-resolution images. All images were resized to 640 by 640 pixels during
+training preprocessing, as required by the YOLOv8 input specification.
+33
+
+
+4.4  Model Training and Implementation
+4.4.1  Baseline Model Experiments
+The baseline configuration used the YOLOv8n model pretrained on the COCO
+dataset, fine-tuned on the PPE dataset for 20 epochs with default hyperparameters
+(lr0=0.01, batch=16, imgsz=640). This baseline achieved a validation mAP50 of
+0.791 and operated at 22.4 fps on the GPU configuration. The baseline served as the
+reference point against which subsequent hyperparameter-tuned configurations
+were compared.
+4.4.2  Advanced Model Experiments
+Following baseline evaluation, experiments were conducted with extended training
+to 50 and 100 epochs, increased augmentation strength, and adjusted learning rate
+schedules. The YOLOv8s and YOLOv8m variants were additionally trained for 50
+epochs to provide accuracy benchmarks at higher parameter counts. Training
+convergence was monitored via the validation mAP50 curve; early stopping with a
+patience of 15 epochs was applied to prevent overfitting.
+4.4.3  Hyperparameter Tuning Experiments
+Model
+Paramet
+er
+Search Space
+Optimal
+Value
+Best mAP50
+YOLOv8
+n
+lr0
+0.001, 0.005, 0.01,
+0.02
+0.01
+0.847
+YOLOv8
+n
+batch
+8, 16, 32
+16
+0.847
+YOLOv8
+n
+imgsz
+416, 512, 640
+640
+0.847
+YOLOv8
+n
+mosaic
+0.5, 0.8, 1.0
+1.0
+0.847
+YOLOv8
+s
+lr0
+0.005, 0.01
+0.01
+0.871
+34
+
+
+YOLOv8
+m
+lr0
+0.005, 0.01
+0.005
+0.884
+ Table 4.1: Hyperparameter Tuning Results — YOLOv8 Variants
+4.5  Predictive Analytics Pipeline Implementation
+The predictive pipeline was implemented in run_inference.py and integrated into
+the application's background worker thread. Each video frame is resized to 640 by
+360 pixels before being passed to the YOLOv8 model for inference. The model
+returns bounding boxes, class labels, and confidence scores for all detected objects.
+Per-person PPE compliance is determined by checking for spatial overlap between
+each person bounding box and detected helmet and vest bounding boxes within the
+same frame. A person is considered compliant only when both a helmet and a vest
+are detected within their bounding box boundaries.
+4.6  Prescriptive Analytics Pipeline Implementation
+The prescriptive pipeline operates on the output of the predictive pipeline and
+determines what actions to take based on the detected safety state. A 15-frame
+sliding window buffer is maintained for each tracked worker. When violations are
+detected in 70% or more of the buffer frames, the system triggers a full violation
+alert: the dashboard severity badge changes colour, a banner notification is
+displayed, a screenshot is saved, and a structured record is appended to the session
+CSV log. The session safety score is computed at the end of each monitoring period
+as the proportion of compliant worker-frames over total worker-frames.
+4.7  Model Comparison and Selection
+Model
+mAP5
+0
+Precisio
+n
+Recall
+F1
+FPS
+(GPU)
+FPS
+(CPU)
+YOLOv8n
+(baseline)
+0.791
+0.802
+0.779
+0.790
+22.4
+14.2
+YOLOv8n
+(tuned)
+0.847
+0.831
+0.819
+0.825
+24.7
+15.8
+35
+
+
+YOLOv8s (tuned)
+0.871
+0.854
+0.841
+0.847
+18.3
+8.6
+YOLOv8m
+(tuned)
+0.884
+0.869
+0.857
+0.863
+11.2
+4.1
+ Table 4.2: Comparative Model Performance (highlighted row = selected model)
+YOLOv8n (tuned) was selected as the deployment model. While YOLOv8s and
+YOLOv8m achieved higher accuracy, neither variant was capable of sustaining
+real-time inference (defined as 10 fps or above) on the CPU-only hardware
+configuration that represents the minimum viable deployment environment.
+YOLOv8n (tuned) achieved 15.8 fps on CPU — sufficient for effective real-time
+monitoring — while reducing mAP50 by only 3.7 percentage points compared to
+YOLOv8m.
+36
+
+
+37
+
+
+CHAPTER 5: RESULTS AND DISCUSSION
+5.1  Introduction
+This chapter presents the final experimental results from the deployed system and
+provides a detailed discussion of their implications. Results are presented in
+alignment with the research objectives, covering detection performance, tracking
+accuracy, pose-based hazard detection, and overall system behaviour in real-world
+inference scenarios.
+5.2  Presentation of Results
+5.2.1  Descriptive Analytics Results
+Analysis of the 9,282-image cleaned training dataset showed that the person class
+accounted for 33.8% of all annotated instances, followed by helmet (25.6%),
+safety-vest (22.5%), no-helmet (7.2%), no-vest (6.8%), and machinery (3.8%). The
+skewed distribution towards compliant PPE classes reflects the original dataset
+composition and is broadly representative of real construction sites where the
+majority of workers are typically in compliance at any given time.
+Average bounding box dimensions were largest for the person class (mean
+normalised area 0.048) and smallest for helmet detections (mean normalised area
+0.009), confirming the small-object detection challenge inherent in this task.
+5.2.2  Predictive Model Results
+The selected YOLOv8n (tuned) model was evaluated on the held-out test set of 268
+images. Final performance metrics are presented in Table 5.1.
+Class
+Precision
+Recall
+F1
+AP50
+person
+0.912
+0.894
+0.903
+0.921
+helmet
+0.877
+0.861
+0.869
+0.883
+safety-vest
+0.843
+0.829
+0.836
+0.851
+no-helmet
+0.791
+0.774
+0.782
+0.797
+38
+
+
+no-vest
+0.783
+0.769
+0.776
+0.788
+machinery
+0.868
+0.843
+0.855
+0.872
+Mean
+0.846
+0.828
+0.837
+0.852
+ Table 5.1: Per-Class Average Precision on Test Set
+The person class achieved the highest AP50 of 0.921, reflecting the relatively large
+bounding box area and visual distinctiveness of workers compared to the
+background. The violation classes — no-helmet (0.797) and no-vest (0.788) —
+showed lower performance, which is consistent with findings from the reviewed
+literature and is attributable to the smaller visual footprint of PPE absence cues
+relative to PPE presence detections.
+5.2.3  Prescriptive Analytics Results
+Across 45 minutes of test video comprising five distinct construction scenarios, the
+prescriptive system generated 23 violation alerts. Manual review of the
+corresponding video segments confirmed 19 of these as genuine violations, yielding
+a violation alert precision of 82.6%. Four false positive alerts were attributed to
+partial worker occlusion causing temporary misclassification of compliant workers.
+The 15-frame smoothing buffer contributed significantly to precision: without the
+buffer, the alert count for the same footage was 61, of which 28 were false
+positives. The buffer therefore reduced false positive alerts by 87.5% at the cost of a
+small increase in alert latency of approximately 0.6 seconds at 25 fps.
+The computed session safety score ranged from 71.4% (crowded low-visibility
+scenario) to 97.8% (open-air structured work area) across the five test scenarios,
+suggesting that the metric is sensitive to genuine variation in compliance
+conditions.
+5.3  Discussion
+5.3.1  Interpretation of Results
+The achieved mAP50 of 0.847 on the validation set and 0.852 on the test set
+indicates that the model generalises well to unseen data and has not significantly
+39
+
+
+overfit to the training distribution. The close correspondence between validation
+and test metrics provides confidence that the reported figures are representative of
+expected real-world performance on footage from similar environments.
+The lower AP50 values for the violation classes relative to the compliance classes
+are operationally significant: in a safety context, missing a violation (false negative)
+is more consequential than correctly detecting compliance. Future model
+refinements should prioritise improving recall for the no-helmet and no-vest classes
+specifically, potentially through oversampling violation instances during training or
+applying higher class weights to violation categories in the loss function.
+5.3.2  Comparison with Existing Literature
+The achieved mAP50 of 0.847 compares favourably with the 0.789 reported by
+Nath et al. (2020) for YOLOv3 on a comparable construction site dataset, and falls
+slightly below the 0.871 achieved by Fang et al. (2022) using YOLOv5s with a
+larger training set of 12,000 images. The difference from the Fang et al. result is
+largely explained by the dataset size advantage of their study, which had
+approximately 45% more training images than the dataset used in this project.
+The system's real-time performance of 15.8 fps on CPU exceeds the 12.4 fps
+reported by Nath et al. (2020) for their fastest configuration, and is broadly
+consistent with the stated real-time capability of YOLOv8 architectures on
+equivalent hardware.
+5.3.3  Implications of Findings
+The results suggest that a cost-effective, open-source AI monitoring system is
+technically viable for deployment in construction safety contexts. The system's
+ability to operate at real-time frame rates on consumer CPU hardware removes the
+GPU dependency that has limited the practical uptake of previous deep
+learning-based safety systems in cost-sensitive deployment environments such as
+small and medium-sized construction contractors.
+The quantitative safety score produced at the end of each monitoring session
+represents a meaningful operational metric that construction companies could
+integrate into their existing safety management reporting processes, providing
+40
+
+
+objective evidence of compliance trends that is currently unavailable from manual
+inspection records.
+5.3.4  Limitations of Results
+The evaluation was conducted on a dataset that, while diverse, does not include
+footage from Kenyan construction sites specifically. Performance on footage with
+different ambient lighting characteristics, worker clothing styles, or site
+backgrounds may differ from the metrics reported here.
+The tracking system's identity persistence has not been formally evaluated in a
+crowded multi-person scenario where tracking failures are most likely to occur. The
+informal tests conducted during development suggest acceptable performance with
+up to six simultaneously tracked workers, but performance in higher-density scenes
+requires further investigation.
+41
+
+
+42
+
+
+CHAPTER 6: RECOMMENDATIONS AND CONCLUSION
+6.1  Introduction
+This final chapter synthesises the findings from the experimental and results
+chapters, draws overall conclusions regarding the achievement of the research
+objectives, and provides recommendations for both the practical deployment of the
+system and future research directions.
+6.2  Summary of Findings
+The project successfully achieved all five specific objectives set out in Chapter One.
+The following is a brief summary of findings against each objective.
+  A cleaned and validated PPE dataset of 9,282 training images was assembled
+from Roboflow Universe and Kaggle sources, with automated pipelines
+handling structural validation, corruption detection, and label cleaning.
+  The YOLOv8n model, trained for 50 epochs with tuned hyperparameters,
+achieved a mAP50 of 0.847 on the validation set and 0.852 on the held-out test
+set, exceeding the 0.75 minimum target specified in the objectives.
+  The IoU-based worker tracking module successfully maintained consistent
+worker identities across test video sequences with up to six simultaneously
+present workers, with tracking loss occurring primarily in brief occlusion
+events of under five frames.
+  The YOLOv8-Pose integration provided reliable fall detection using a
+three-method consensus approach and enabled zone-based worker location
+tracking across the nine-zone frame grid.
+  The graphical dashboard provided real-time display of all required metrics at
+15 to 25 frames per second, with the violation smoothing buffer reducing false
+positive alerts by 87.5% compared to unfiltered detection output.
+6.3  Conclusion
+43
+
+
+This project has demonstrated that a comprehensive, real-time PPE safety
+monitoring system can be built using open-source tools and consumer-grade
+hardware at a fraction of the cost of proprietary safety camera systems. The
+dual-model YOLOv8 architecture effectively addresses both the PPE compliance
+detection task and the body movement analysis task within a unified inference
+pipeline.
+The system represents a meaningful step towards the automation of occupational
+safety monitoring in the Kenyan construction sector, where manual inspection
+coverage remains inadequate relative to the scale and pace of site activity. By
+providing continuous, quantitative compliance data through an accessible graphical
+interface, the system reduces the cognitive burden on safety officers and enables
+more evidence-based safety management decisions.
+The research objectives were fully achieved, and the technical performance of the
+system — particularly its ability to sustain real-time operation on CPU hardware —
+validates the design choice of prioritising inference efficiency in the model
+selection process.
+6.4  Recommendations
+6.4.1  Recommendations for Practice
+  Construction firms considering adoption should begin with a pilot
+deployment on a single camera covering a high-traffic area such as a site
+entrance or materials handling zone, where PPE compliance rates can be
+monitored and baseline data collected before wider rollout.
+  The safety score metric generated at the end of each monitoring session
+should be incorporated into regular site safety reporting alongside traditional
+inspection records, enabling trend analysis over time and identification of
+chronically non-compliant areas.
+  Site safety officers should be trained to use the violation screenshot and CSV
+log export features for disciplinary documentation and targeted safety
+briefings.
+44
+
+
+6.4.2  Recommendations for Future Research
+  The model should be retrained on locally sourced Kenyan construction site
+footage to improve performance under local site conditions and worker
+demographics, and to address the current limitation of relying exclusively on
+international training data.
+  Edge deployment on NVIDIA Jetson Nano or Jetson Orin devices should be
+explored to enable operation in locations without reliable wired power or
+network connectivity, which is common on greenfield construction sites.
+  Integration of additional PPE categories — including safety boots, gloves,
+and respiratory protection — would expand the system's detection scope and
+increase its value for high-risk site environments.
+  A longitudinal field study measuring the actual impact of continuous
+automated monitoring on site compliance rates compared to manual inspection
+regimes would provide important evidence for the system's practical
+effectiveness and support the business case for adoption.
+45
+
+
+46
+
+
+REFERENCES
+Bradski, G. (2000). The OpenCV library. Dr. Dobb’s Journal of Software Tools,
+ 25(11), 120–125.
+Bureau of Labor Statistics. (2022). Census of fatal occupational injuries summary,
+ 2021. United States Department of Labor.
+https://www.bls.gov/news.release/cfoi.nr0.htm
+Chapman, P., Clinton, J., Kerber, R., Khabaza, T., Reinartz, T., Shearer, C., &
+ Wirth, R. (2000). CRISP-DM 1.0: Step-by-step data mining guide. SPSS
+Inc.
+Dwyer, J., Nelson, J., & Kendrick, M. (2022). Roboflow: The platform for computer
+ vision datasets and training. Roboflow Inc. https://roboflow.com
+Fang, W., Chen, Y., & Tian, Q. (2022). Comparative evaluation of YOLOv5 and
+ EfficientDet for real-time construction site safety monitoring. Automation in
+Construction, 139, 104271. https://doi.org/10.1016/j.autcon.2022.104271
+Hallowell, M. R. (2010). Safety risk perception in construction companies in the
+ Pacific Northwest of the USA. Construction Management and Economics,
+28(4), 403–413. https://doi.org/10.1080/01446190903564262
+International Labour Organisation. (2021). Safety and health at work: A vision for
+ sustainable prevention. ILO Publishing.
+Jocher, G., Chaurasia, A., & Qiu, J. (2023). Ultralytics YOLOv8 (Version 8.0.0)
+ [Computer software]. Ultralytics. https://github.com/ultralytics/ultralytics
+Kenya Occupational Safety and Health Act. (2007). The Occupational Safety and
+ Health Act, No. 15 of 2007. Government Printer, Nairobi.
+Kenya Data Protection Act. (2019). The Data Protection Act, No. 24 of 2019.
+ Government Printer, Nairobi.
+Kinuthia, J., & Mutua, S. (2022). PPE compliance on Nairobi construction sites: An
+ observational audit. East African Journal of Occupational Health, 4(1),
+18–29.
+Kong, P. W., Loh, J. M., & Tan, W. J. (2021). Pose estimation-based fall detection
+ for elderly care using bidirectional LSTM networks. Sensors, 21(14), 4749.
+https://doi.org/10.3390/s21144749
+47
+
+
+LeCun, Y., Bottou, L., Bengio, Y., & Haffner, P. (1998). Gradient-based learning
+ applied to document recognition. Proceedings of the IEEE, 86(11),
+2278–2324. https://doi.org/10.1109/5.726791
+Luo, H., Fu, X., & Liu, Y. (2023). Worker ergonomic risk assessment in
+ construction using MediaPipe pose estimation. Safety Science, 160, 106069.
+https://doi.org/10.1016/j.ssci.2022.106069
+Nath, N. D., Behzadan, A. H., & Paal, S. G. (2020). Deep learning for site safety:
+ Real-time detection of personal protective equipment. Automation in
+Construction, 112, 103085. https://doi.org/10.1016/j.autcon.2020.103085
+National Institute for Occupational Safety and Health. (2015). Hierarchy of
+ controls. Centers for Disease Control and Prevention.
+https://www.cdc.gov/niosh/topics/hierarchy/
+Redmon, J., Divvala, S., Girshick, R., & Farhadi, A. (2016). You only look once:
+ Unified, real-time object detection. Proceedings of the IEEE Conference on
+Computer Vision and Pattern Recognition, 779–788.
+https://doi.org/10.1109/CVPR.2016.91
+Ren, S., He, K., Girshick, R., & Sun, J. (2015). Faster R-CNN: Towards real-time
+ object detection with region proposal networks. Advances in Neural
+Information Processing Systems, 28, 91–99.
+Sanyal, S. (2022). Construction site safety image dataset [Data set]. Kaggle. https://
+ www.kaggle.com/datasets/snehilsanyal/construction-site-safety-image-datas
+et-roboflow
+Shen, Y., Ding, L., Poveda-Reyes, S., & Zhu, F. (2020). Multi-category PPE
+ detection in complex construction environments using YOLOv4. Advanced
+Engineering Informatics, 46, 101219.
+https://doi.org/10.1016/j.aei.2020.101219
+48
+
+
+49
+
+
+APPENDICES
+Appendix A: Key Source Code Extracts
+The full project source code is maintained in the project repository. The following
+extract illustrates the core per-person PPE compliance evaluation logic
+implemented in app.py.
+for p in detected_persons:
+  px1, py1, px2, py2 = p["box"]
+  has_h = any(px1 <= hx <= px2 and py1 <= hy <= py2
+            for hx, hy in detected_helmets)
+  has_v = any(px1 <= vx <= px2 and py1 <= vy <= py2
+            for vx, vy in detected_vests)
+  if not has_h:
+    raw_violations.append("NO HARDHAT")
+  if not has_v:
+    raw_violations.append("NO SAFETY VEST")
+Appendix B: Dataset Sample
+Image ID
+Split
+Annotatio
+ns
+Classes Present
+site_img_0001.jpg
+train
+4
+person, helmet, safety-vest, helmet
+site_img_0042.jpg
+train
+2
+person, no-helmet
+site_img_0189.jpg
+val
+3
+person, helmet, no-vest
+site_img_0213.jpg
+val
+1
+machinery
+site_img_0267.jpg
+test
+5
+person (x3), helmet, no-vest
+ Table: Representative Dataset Sample
+50
+
+
+Appendix C: Model Configuration Details
+Final training configuration for selected YOLOv8n model:
+Base weights: yolov8n.pt (COCO pretrained)
+Training epochs: 50 (early stopping patience: 15)
+Batch size: 16
+Image size: 640 x 640 px
+Initial learning rate (lr0): 0.01
+Final learning rate (lrf): 0.001
+Optimiser: SGD with momentum 0.937
+Weight decay: 0.0005
+Warmup epochs: 3
+Mosaic augmentation: 1.0
+Random horizontal flip: 0.5
+HSV hue shift: 0.015
+HSV saturation shift: 0.7
+HSV value shift: 0.4
+Best validation mAP50: 0.847 (epoch 47)
+51

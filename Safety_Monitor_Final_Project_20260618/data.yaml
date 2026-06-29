@@ -1,0 +1,25 @@
+# data.yaml — PPE Detection Dataset Configuration
+# Place this file at dataset/data.yaml
+# MWANIKI CLEIN MWANGI | SCT213-C002-0034/2022 | JKUAT
+
+# ── Paths (relative to this file's location) ──────────────────────────────────
+path:  .                   # dataset root  (same folder as this file)
+train: train/images        # 70 % split
+val:   valid/images        # 15 % split
+test:  test/images         # 15 % split (held-out — NEVER touch during training)
+
+# ── Classes ───────────────────────────────────────────────────────────────────
+nc: 12
+names:
+  - Person_With_Hardhat    # 0  ✔ compliant
+  - Person_No_Hardhat      # 1  ✘ VIOLATION
+  - Person_With_Vest       # 2  ✔ compliant
+  - Person_No_Vest         # 3  ✘ VIOLATION
+  - Hardhat                # 4  equipment alone (occlusion helper)
+  - Safety_Vest            # 5  equipment alone (occlusion helper)
+  - Person_With_Gloves     # 6  ✔ compliant
+  - Person_No_Gloves       # 7  ✘ VIOLATION
+  - Person_With_Reflectors # 8  ✔ compliant
+  - Person_No_Reflectors   # 9  ✘ VIOLATION
+  - Person_With_Boots      # 10 ✔ compliant
+  - Person_No_Boots        # 11 ✘ VIOLATION
